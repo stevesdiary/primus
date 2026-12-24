@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/video/*"],
+  "include": ["/hero/*"],
   "exclude": []
 }

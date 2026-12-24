@@ -1,19 +1,19 @@
 /**
- * Streams the hero videos from Cloudflare R2 on the site's own address.
+ * Streams the hero videos and poster from Cloudflare R2 on the site's own address.
  *
- * Settings, made in the Cloudflare dashboard for both Production and Preview:
- *   VIDEOS             R2 bucket binding
- *   HERO_VIDEO_WEB     object name of the desktop video, for example "hero-web.mp4"
- *   HERO_VIDEO_MOBILE  object name of the mobile video
+ * Needs one setting, made in the Cloudflare dashboard for both Production and Preview:
+ * an R2 bucket binding with the variable name HERO_MEDIA.
  *
- * Only the names listed in VIDEO_SETTINGS are served, so the rest of the bucket stays private.
+ * Only the files listed here are served, so the rest of the bucket is not exposed.
+ * Each name must match the object name in the bucket exactly, including capitals and spaces.
  */
-const VIDEO_SETTINGS = {
-  "hero-web.mp4": "HERO_VIDEO_WEB",
-  "hero-mobile.mp4": "HERO_VIDEO_MOBILE",
+const FILES = {
+  "weboptimised.mp4": "video/mp4",
+  "mobileoptimised.mp4": "video/mp4",
+  "Poster image.jpg": "image/jpeg",
 };
 
-// Short enough that a replaced video reaches returning visitors within the hour.
+// Short enough that a replaced file reaches returning visitors within the hour.
 const CACHE_CONTROL = "public, max-age=3600";
 
 // A single byte range. Anything else is ignored and answered with the whole file, as HTTP allows.
@@ -24,34 +24,33 @@ export async function onRequest({ request, env, params }) {
     return fail(405, "Method not allowed", { Allow: "GET, HEAD" });
   }
 
-  if (!Object.hasOwn(VIDEO_SETTINGS, params.name)) return fail(404, "Not found");
+  const name = decodeName(params.name);
+  if (!Object.hasOwn(FILES, name)) return fail(404, "Not found");
 
-  const setting = VIDEO_SETTINGS[params.name];
-  const key = env[setting];
-  if (!env.VIDEOS || !key) {
-    console.error(`Video is not configured: set the VIDEOS binding and ${setting}`);
-    return fail(503, "Video is not configured");
+  if (!env.HERO_MEDIA) {
+    console.error("Hero media is not configured: add the HERO_MEDIA R2 binding");
+    return fail(503, "Media is not configured");
   }
 
   try {
-    return await serve(request, env.VIDEOS, key, setting);
+    return await serve(request, env.HERO_MEDIA, name);
   } catch (error) {
-    console.error(`Reading the video for ${setting} failed`, error);
-    return fail(502, "Video is unavailable");
+    console.error(`Reading "${name}" from R2 failed`, error);
+    return fail(502, "Media is unavailable");
   }
 }
 
-async function serve(request, bucket, key, setting) {
-  const info = await bucket.head(key);
+async function serve(request, bucket, name) {
+  const info = await bucket.head(name);
   if (!info) {
-    console.error(`No object in the bucket matches ${setting}`);
+    console.error(`"${name}" is not in the bucket`);
     return fail(404, "Not found");
   }
 
   const headers = new Headers({
     "Accept-Ranges": "bytes",
     "Cache-Control": CACHE_CONTROL,
-    "Content-Type": videoType(info),
+    "Content-Type": FILES[name],
     ETag: info.httpEtag,
     "X-Content-Type-Options": "nosniff",
   });
@@ -74,11 +73,11 @@ async function serve(request, bucket, key, setting) {
   if (request.method === "HEAD") return new Response(null, { status, headers });
 
   // The etag condition stops a file replaced between the two reads from being sent with stale headers.
-  const object = await bucket.get(key, {
+  const object = await bucket.get(name, {
     onlyIf: { etagMatches: info.etag },
     ...(range && { range }),
   });
-  if (!object?.body) return fail(503, "Video changed, try again", { "Retry-After": "1" });
+  if (!object?.body) return fail(503, "File changed, try again", { "Retry-After": "1" });
 
   return new Response(object.body, { status, headers });
 }
@@ -111,9 +110,12 @@ function matchesEtag(header, etag) {
   });
 }
 
-function videoType({ httpMetadata }) {
-  const type = httpMetadata?.contentType;
-  return type?.startsWith("video/") ? type : "video/mp4";
+function decodeName(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 function fail(status, message, headers = {}) {
