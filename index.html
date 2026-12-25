@@ -23,7 +23,7 @@ p{max-width:62ch;margin:0 0 1em}
 section{padding:96px 0}
 nav{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(14px + env(safe-area-inset-top,0px)) 24px 14px;display:flex;align-items:center;justify-content:space-between;color:#fff;transition:background .3s}
 nav.solid{background:linear-gradient(140deg,#3d8a5c 0%,#25643f 38%,#16452c 70%,#0b2b1b 100%)}
-.brand{font:800 1.05rem 'Unbounded',var(--sans);letter-spacing:.01em;text-decoration:none;color:#fff}.brand b{color:var(--gold);font-weight:800}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font:800 1.05rem 'Unbounded',var(--sans);letter-spacing:.01em;text-decoration:none;color:#fff}.brand b{color:var(--gold);font-weight:800}.brand img{width:auto;height:46px}
 nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:.92rem}nav a{text-decoration:none}nav ul a:hover{color:var(--gold)}
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-block;background:var(--gold);color:#1a1300;padding:13px 26px;border:1px solid transparent;border-radius:8px;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer;transition:background .35s,box-shadow .35s,backdrop-filter .35s,transform .35s,border-color .35s}
 .btn:hover,.btn:focus-visible{background:#b88400;border-color:#b88400}
@@ -85,17 +85,20 @@ form input,form select,form textarea{width:100%;padding:13px;border:1px solid va
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #sent{display:none;background:var(--panel);border-left:4px solid var(--gold);padding:20px}
 footer{background:linear-gradient(140deg,#3d8a5c 0%,#25643f 38%,#16452c 70%,#0b2b1b 100%);color:#e6efe9;padding:56px 0 40px;font-size:.92rem}footer b{color:var(--gold);font-weight:400;font-family:var(--serif);font-size:1.3rem}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:28px 48px}footer img{width:auto;height:220px}footer .wrap>div{flex:1 1 280px}
 #lb{position:fixed;inset:0;background:rgba(3,12,28,.94);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}#lb.on{display:flex}#lb img{max-height:92vh;object-fit:contain}
 @media(max-width:820px){nav ul{display:none}.split,.res{grid-template-columns:1fr}section{padding:64px 0}.gal .a,.gal .b,.gal .c{grid-column:span 6}.two,.out{grid-template-columns:1fr}.facts div{border-left:0;border-top:1px solid rgba(255,255,255,.15)}}
+@media(max-width:374px){.brand{gap:6px;font-size:.88rem}.brand img{height:38px}nav .btn{padding:12px 16px}}
+@media(min-width:1000px){.brand{margin-right:-54px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<nav id="nav"><a class="brand" href="#top"><b>Lux</b> Optimus</a>
+<nav id="nav"><a class="brand" href="#top"><img src="/lux-optimus-homes-emblem.webp" width="143" height="144" alt=""><span><b>Lux</b> Optimus</span></a>
 <ul><li><a href="#about">The building</a></li><li><a href="#residences">Residences</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#location">Location</a></li><li><a href="#invest">Pricing</a></li></ul>
 <a class="btn" href="#enquire">Enquire</a></nav>
 
 <div class="hw" id="top"><header class="hero"><div class="hl">
 <h1 class="ttl" aria-label="1025"><span class="ch" style="--i:0" aria-hidden="true"><span>1</span></span><span class="ch" style="--i:1" aria-hidden="true"><span>0</span></span><span class="ch" style="--i:2" aria-hidden="true"><span>2</span></span><span class="ch" style="--i:3" aria-hidden="true"><span>5</span></span></h1>
-<div class="hi"><img src="/lux-optimus-homes-logo-light.webp" width="657" height="833" fetchpriority="high" alt="Lux Optimus Homes logo: the light of excellence"></div>
+<div class="hi"><img src="/lux-optimus-homes-logo.webp" width="657" height="833" fetchpriority="high" alt="Lux Optimus Homes logo: the light of excellence"></div>
 <div class="sub">by Lux</div>
 <div class="hcta"><a class="btn" href="#residences">Select a residence</a><a class="btn ghost" href="#enquire">Request price list</a></div>
 <a class="sd" href="#about" aria-label="Scroll down">↓</a><div class="hnote">A Lux Optimus Homes project</div></div>
@@ -173,7 +176,7 @@ footer{background:linear-gradient(140deg,#3d8a5c 0%,#25643f 38%,#16452c 70%,#0b2
 <div id="sent"><p><strong>Your enquiry is ready.</strong></p><p id="st" style="white-space:pre-wrap"></p><button class="btn" id="cp" type="button">Copy enquiry</button></div></div>
 </div></section>
 
-<footer><div class="wrap"><b>Lux Optimus Homes Limited</b><p style="margin-top:10px">Developers of 1025 by Lux, Ibrahim Atere Way, Lekki, Lagos. Renders are artist’s impressions; finishes, specifications and availability are subject to confirmation by the developer.</p></div></footer>
+<footer><div class="wrap"><img src="/lux-optimus-homes-logo.webp" width="657" height="833" loading="lazy" alt=""><div><b>Lux Optimus Homes Limited</b><p style="margin-top:10px">Developers of 1025 by Lux, Ibrahim Atere Way, Lekki, Lagos. Renders are artist’s impressions; finishes, specifications and availability are subject to confirmation by the developer.</p></div></div></footer>
 <div id="hv" aria-hidden="true"><img alt=""></div>
 <div id="lb" role="dialog" aria-label="Image viewer"><img alt=""></div>
 
